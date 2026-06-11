@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Vitara Injetáveis — Sistema de Gestão</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --dark:    #0f172a;
+    --blue:    #3b82f6;
+    --blue2:   #2563eb;
+    --light:   #f1f5f9;
+    --text:    #1e293b;
+    --muted:   #64748b;
+    --border:  #e2e8f0;
+    --white:   #ffffff;
+    --green:   #16a34a;
+    --purple:  #7c3aed;
+    --amber:   #d97706;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    background: var(--white);
+    line-height: 1.6;
+  }
+
+  /* ── NAV ──────────────────────────────────────────────── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--dark);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 64px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.3);
+  }
+  .nav-logo { height: 40px; }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a {
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: .9rem;
+    font-weight: 500;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta {
+    background: var(--blue);
+    color: var(--white) !important;
+    padding: .45rem 1.2rem;
+    border-radius: 6px;
+    font-weight: 600 !important;
+  }
+  .nav-cta:hover { background: var(--blue2) !important; }
+
+  /* ── HERO ─────────────────────────────────────────────── */
+  .hero {
+    background: linear-gradient(135deg, var(--dark) 0%, #1e3a5f 100%);
+    padding: 7rem 2rem 5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(59,130,246,.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-logo { height: 80px; margin-bottom: 2rem; filter: brightness(0) invert(1); }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1.2;
+    margin-bottom: 1.25rem;
+  }
+  .hero h1 span { color: var(--blue); }
+  .hero p {
+    font-size: 1.15rem;
+    color: #94a3b8;
+    max-width: 600px;
+    margin: 0 auto 2.5rem;
+  }
+  .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--blue);
+    color: var(--white);
+    padding: .85rem 2rem;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background .2s, transform .15s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--blue2); transform: translateY(-2px); }
+  .btn-outline {
+    border: 2px solid rgba(255,255,255,.25);
+    color: var(--white);
+    padding: .83rem 2rem;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color .2s, background .2s;
+    display: inline-block;
+  }
+  .btn-outline:hover { border-color: var(--blue); background: rgba(59,130,246,.1); }
+
+  /* ── NÚMEROS ──────────────────────────────────────────── */
+  .numeros {
+    background: var(--blue);
+    padding: 3rem 2rem;
+  }
+  .numeros-grid {
+    max-width: 960px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 2rem;
+    text-align: center;
+  }
+  .num-val {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--white);
+    display: block;
+  }
+  .num-label {
+    font-size: .9rem;
+    color: rgba(255,255,255,.75);
+    margin-top: .25rem;
+  }
+
+  /* ── SEÇÕES GERAIS ────────────────────────────────────── */
+  section { padding: 5rem 2rem; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .section-tag {
+    display: inline-block;
+    background: #dbeafe;
+    color: var(--blue2);
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    padding: .3rem .75rem;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+  h2.section-title {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 800;
+    color: var(--dark);
+    margin-bottom: .75rem;
+  }
+  .section-sub {
+    font-size: 1.05rem;
+    color: var(--muted);
+    max-width: 620px;
+    margin-bottom: 3rem;
+  }
+
+  /* ── FUNCIONALIDADES ──────────────────────────────────── */
+  .features-bg { background: var(--light); }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+  .feature-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.75rem;
+    transition: box-shadow .2s, transform .2s;
+  }
+  .feature-card:hover {
+    box-shadow: 0 8px 24px rgba(0,0,0,.1);
+    transform: translateY(-3px);
+  }
+  .feat-icon {
+    width: 48px; height: 48px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .feat-icon.blue   { background: #dbeafe; }
+  .feat-icon.green  { background: #dcfce7; }
+  .feat-icon.purple { background: #ede9fe; }
+  .feat-icon.amber  { background: #fef3c7; }
+  .feat-icon.rose   { background: #ffe4e6; }
+  .feat-icon.teal   { background: #ccfbf1; }
+  .feature-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: .5rem; color: var(--dark); }
+  .feature-card p  { font-size: .9rem; color: var(--muted); line-height: 1.6; }
+
+  /* ── AGENDA DESTAQUE ──────────────────────────────────── */
+  .agenda-section { background: var(--white); }
+  .agenda-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+  .agenda-mockup {
+    background: var(--dark);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 20px 60px rgba(0,0,0,.25);
+    overflow: hidden;
+  }
+  .mockup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .mockup-title { color: var(--white); font-weight: 700; font-size: 1rem; }
+  .mockup-tabs { display: flex; gap: .4rem; }
+  .mockup-tab {
+    padding: .3rem .75rem;
+    border-radius: 6px;
+    font-size: .75rem;
+    font-weight: 600;
+    border: 1px solid rgba(255,255,255,.2);
+    color: rgba(255,255,255,.6);
+  }
+  .mockup-tab.active { background: var(--blue); color: var(--white); border-color: var(--blue); }
+  .mockup-calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+  .cal-head {
+    text-align: center;
+    font-size: .65rem;
+    font-weight: 600;
+    color: #64748b;
+    padding: .3rem 0;
+    text-transform: uppercase;
+  }
+  .cal-cell {
+    min-height: 52px;
+    background: #1e293b;
+    border-radius: 4px;
+    padding: .35rem;
+    position: relative;
+  }
+  .cal-cell.today { background: #1d4ed8; }
+  .cal-cell.inactive { background: repeating-linear-gradient(135deg, #1a2234, #1a2234 4px, #1e293b 4px, #1e293b 8px); }
+  .cal-day {
+    font-size: .72rem;
+    font-weight: 700;
+    color: rgba(255,255,255,.7);
+  }
+  .cal-cell.today .cal-day { color: var(--white); }
+  .cal-badge {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 8px;
+    font-size: .6rem;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .cb-green  { background: #166534; color: #4ade80; }
+  .cb-blue   { background: #1e3a5f; color: #93c5fd; }
+  .cb-red    { background: #7f1d1d; color: #fca5a5; }
+  .agenda-points { list-style: none; }
+  .agenda-points li {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+  }
+  .point-icon {
+    width: 36px; height: 36px;
+    background: #dbeafe;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 1.1rem;
+  }
+  .point-text h4 { font-weight: 700; font-size: .95rem; color: var(--dark); margin-bottom: .2rem; }
+  .point-text p  { font-size: .87rem; color: var(--muted); }
+
+  /* ── PERFIS ───────────────────────────────────────────── */
+  .perfis-bg { background: var(--light); }
+  .perfis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+  }
+  .perfil-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .perfil-avatar {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem;
+    margin: 0 auto 1rem;
+  }
+  .av-blue   { background: #dbeafe; }
+  .av-green  { background: #dcfce7; }
+  .av-purple { background: #ede9fe; }
+  .av-amber  { background: #fef3c7; }
+  .perfil-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: .5rem; }
+  .perfil-card ul { list-style: none; text-align: left; }
+  .perfil-card ul li {
+    font-size: .85rem;
+    color: var(--muted);
+    padding: .25rem 0;
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+  }
+  .perfil-card ul li::before { content: '✓'; color: var(--green); font-weight: 700; }
+
+  /* ── BENEFÍCIOS ───────────────────────────────────────── */
+  .beneficios-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+  .benef-card {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    background: var(--light);
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+  .benef-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+    background: var(--blue);
+    color: var(--white);
+  }
+  .benef-text h4 { font-size: .95rem; font-weight: 700; margin-bottom: .25rem; }
+  .benef-text p  { font-size: .85rem; color: var(--muted); }
+
+  /* ── CTA ──────────────────────────────────────────────── */
+  .cta-section {
+    background: linear-gradient(135deg, var(--dark) 0%, #1e3a5f 100%);
+    text-align: center;
+  }
+  .cta-section h2 { color: var(--white); font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 1rem; }
+  .cta-section p  { color: #94a3b8; max-width: 540px; margin: 0 auto 2rem; font-size: 1rem; }
+
+  /* ── FOOTER ───────────────────────────────────────────── */
+  footer {
+    background: var(--dark);
+    padding: 2rem;
+    text-align: center;
+    border-top: 1px solid #1e293b;
+  }
+  footer img { height: 32px; filter: brightness(0) invert(.5); margin-bottom: .75rem; }
+  footer p { font-size: .85rem; color: #475569; }
+
+  /* ── RESPONSIVE ───────────────────────────────────────── */
+  @media (max-width: 768px) {
+    nav { padding: 0 1rem; }
+    .nav-links { display: none; }
+    .agenda-layout { grid-template-columns: 1fr; }
+    .agenda-mockup { order: -1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── NAV ──────────────────────────────────────────────────────── -->
+<nav>
+  <img src="lm_injetaveis_front/src/assets/img/LOGO_VITARA_01.png"
+       alt="Vitara Injetáveis" class="nav-logo"
+       onerror="this.style.display='none';this.nextSibling.style.display='block'"/>
+  <span style="display:none;color:white;font-weight:800;font-size:1.1rem;">VITARA INJETÁVEIS</span>
+  <div class="nav-links">
+    <a href="#funcionalidades">Funcionalidades</a>
+    <a href="#agenda">Agenda</a>
+    <a href="#perfis">Perfis</a>
+    <a href="#beneficios">Benefícios</a>
+    <a href="https://wa.me/5521981198562?text=Olá!%20Gostaria%20de%20solicitar%20uma%20demonstração%20do%20sistema%20Vitara%20Injetáveis." class="nav-cta" target="_blank" rel="noopener">Solicitar Demo</a>
+  </div>
+</nav>
+
+<!-- ── HERO ─────────────────────────────────────────────────────── -->
+<section class="hero">
+  <img src="lm_injetaveis_front/src/assets/img/LOGO_VITARA_01.png"
+       alt="Vitara" class="hero-logo"
+       onerror="this.style.display='none'"/>
+  <h1>Gestão completa para<br/><span>clínicas de injetáveis</span></h1>
+  <p>Do agendamento à aplicação, tudo em um sistema integrado. Controle o fluxo de
+     atendimento, o estoque e os resultados da sua clínica com total segurança.</p>
+  <div class="hero-btns">
+    <a href="https://wa.me/5521981198562?text=Olá!%20Gostaria%20de%20solicitar%20uma%20demonstração%20do%20sistema%20Vitara%20Injetáveis." class="btn-primary" target="_blank" rel="noopener">&#128203; Solicitar demonstração</a>
+    <a href="https://lmvitara-hml.vercel.app/home" class="btn-outline" target="_blank" rel="noopener">Conhecer o sistema</a>
+  </div>
+</section>
+
+<!-- ── NÚMEROS ───────────────────────────────────────────────────── -->
+<div class="numeros">
+  <div class="numeros-grid">
+    <div>
+      <span class="num-val">4</span>
+      <div class="num-label">Perfis de acesso configuráveis</div>
+    </div>
+    <div>
+      <span class="num-val">12+</span>
+      <div class="num-label">Módulos integrados</div>
+    </div>
+    <div>
+      <span class="num-val">3</span>
+      <div class="num-label">Visões de agenda (dia/semana/mês)</div>
+    </div>
+    <div>
+      <span class="num-val">100%</span>
+      <div class="num-label">Web — acesse de qualquer dispositivo</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── FUNCIONALIDADES ───────────────────────────────────────────── -->
+<section class="features-bg" id="funcionalidades">
+  <div class="container">
+    <div class="section-tag">Funcionalidades</div>
+    <h2 class="section-title">Tudo que sua clínica precisa, em um só lugar</h2>
+    <p class="section-sub">Módulos integrados que eliminam planilhas, papéis e sistemas
+       paralelos — sua equipe trabalha mais rápido com menos erros.</p>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feat-icon blue">&#128197;</div>
+        <h3>Agenda Inteligente</h3>
+        <p>Visão por dia, semana ou mês. Identifique buracos na agenda, antecipe pacientes
+           e visualize dias sem atendimento automaticamente.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon green">&#129657;</div>
+        <h3>Painel do Médico</h3>
+        <p>Quadro Kanban com fila de espera, paciente em atendimento e atendidos.
+           Acesse o prontuário com um clique, sem perder o ritmo da consulta.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon purple">&#128203;</div>
+        <h3>Prontuário Digital</h3>
+        <p>Registro completo: peso, altura, queixa, evolução e conduta. Histórico
+           organizado por paciente, acessível em qualquer dispositivo.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon amber">&#128138;</div>
+        <h3>Prescrições com Valor Automático</h3>
+        <p>Monte o protocolo de injetáveis e veja o valor total do tratamento calculado
+           em tempo real, com cada medicação e sua frequência.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon rose">&#128721;</div>
+        <h3>Painel do Enfermeiro</h3>
+        <p>Registro de aplicações com alerta de dose divergente, foto do rótulo para
+           rastreabilidade e baixa automática no estoque ao confirmar.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon teal">&#128230;</div>
+        <h3>Controle de Estoque</h3>
+        <p>Cada aplicação registrada desconta do estoque automaticamente, incluindo
+           o percentual de perda. Alertas quando o produto atingir o mínimo.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon blue">&#128200;</div>
+        <h3>Relatórios Gerenciais</h3>
+        <p>Ranking de produtos mais usados, faturamento por período e consumo por
+           paciente — com exportação em PDF para reuniões e apresentações.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon purple">&#128274;</div>
+        <h3>Segurança e Permissões</h3>
+        <p>Cada profissional vê apenas o que precisa. Permissões configuráveis por
+           perfil — médico, enfermeiro, secretária e administrador.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon green">&#127760;</div>
+        <h3>Acesso de qualquer lugar</h3>
+        <p>Sistema 100% web responsivo. Funciona no computador, tablet e celular,
+           sem instalação — só um navegador e internet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── AGENDA DESTAQUE ───────────────────────────────────────────── -->
+<section class="agenda-section" id="agenda">
+  <div class="container">
+    <div class="agenda-layout">
+      <!-- Mockup do calendário -->
+      <div class="agenda-mockup">
+        <div class="mockup-header">
+          <span class="mockup-title">&#128197; Agenda do Médico</span>
+          <div class="mockup-tabs">
+            <span class="mockup-tab">Dia</span>
+            <span class="mockup-tab">Sem.</span>
+            <span class="mockup-tab active">Mês</span>
+          </div>
+        </div>
+        <div class="mockup-calendar">
+          <div class="cal-head">Seg</div><div class="cal-head">Ter</div>
+          <div class="cal-head">Qua</div><div class="cal-head">Qui</div>
+          <div class="cal-head">Sex</div><div class="cal-head">Sáb</div>
+          <div class="cal-head">Dom</div>
+
+          <div class="cal-cell"><span class="cal-day">1</span><br/><span class="cal-badge cb-green">3 conf.</span></div>
+          <div class="cal-cell"><span class="cal-day">2</span><br/><span class="cal-badge cb-blue">2 ag.</span></div>
+          <div class="cal-cell inactive"><span class="cal-day" style="color:#374151">3</span></div>
+          <div class="cal-cell"><span class="cal-day">4</span><br/><span class="cal-badge cb-green">4 conf.</span></div>
+          <div class="cal-cell"><span class="cal-day">5</span><br/><span class="cal-badge cb-blue">2 ag.</span></div>
+          <div class="cal-cell inactive"><span class="cal-day" style="color:#374151">6</span></div>
+          <div class="cal-cell inactive"><span class="cal-day" style="color:#374151">7</span></div>
+
+          <div class="cal-cell"><span class="cal-day">8</span><br/><span class="cal-badge cb-green">3 conf.</span></div>
+          <div class="cal-cell"><span class="cal-day">9</span><br/><span class="cal-badge cb-blue">1 ag.</span></div>
+          <div class="cal-cell inactive"><span class="cal-day" style="color:#374151">10</span></div>
+          <div class="cal-cell today"><span class="cal-day" style="color:#fff;font-size:.8rem">11</span><br/><span class="cal-badge cb-green">5 conf.</span></div>
+          <div class="cal-cell"><span class="cal-day">12</span><br/><span class="cal-badge cb-blue">3 ag.</span></div>
+          <div class="cal-cell inactive"><span class="cal-day" style="color:#374151">13</span></div>
+          <div class="cal-cell inactive"><span class="cal-day" style="color:#374151">14</span></div>
+
+          <div class="cal-cell"><span class="cal-day">15</span></div>
+          <div class="cal-cell"><span class="cal-day">16</span><br/><span class="cal-badge cb-blue">2 ag.</span></div>
+          <div class="cal-cell inactive"><span class="cal-day" style="color:#374151">17</span></div>
+          <div class="cal-cell"><span class="cal-day">18</span><br/><span class="cal-badge cb-green">3 conf.</span></div>
+          <div class="cal-cell"><span class="cal-day">19</span></div>
+          <div class="cal-cell inactive"><span class="cal-day" style="color:#374151">20</span></div>
+          <div class="cal-cell inactive"><span class="cal-day" style="color:#374151">21</span></div>
+        </div>
+      </div>
+
+      <!-- Texto -->
+      <div>
+        <div class="section-tag">Agenda</div>
+        <h2 class="section-title">A secretária vê a semana inteira de um olhar</h2>
+        <ul class="agenda-points">
+          <li>
+            <div class="point-icon">📅</div>
+            <div class="point-text">
+              <h4>Três modos de visualização</h4>
+              <p>Alterne entre dia, semana e mês com um clique. Clique em qualquer dia
+                 para navegar diretamente para os detalhes.</p>
+            </div>
+          </li>
+          <li>
+            <div class="point-icon">🚫</div>
+            <div class="point-text">
+              <h4>Dias sem atendimento destacados</h4>
+              <p>Dias em que o médico não atende aparecem com fundo hachurado,
+                 eliminando o risco de erro de agendamento.</p>
+            </div>
+          </li>
+          <li>
+            <div class="point-icon">✅</div>
+            <div class="point-text">
+              <h4>Status em cores</h4>
+              <p>Agendado, Confirmado, Cancelado e Em Atendimento — cada status
+                 tem sua cor para leitura imediata da situação do dia.</p>
+            </div>
+          </li>
+          <li>
+            <div class="point-icon">🕐</div>
+            <div class="point-text">
+              <h4>Validação automática de horário</h4>
+              <p>O sistema rejeita agendamentos fora do horário de atendimento
+                 configurado ou em datas bloqueadas.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PERFIS ─────────────────────────────────────────────────────── -->
+<section class="perfis-bg" id="perfis">
+  <div class="container">
+    <div class="section-tag">Perfis de Acesso</div>
+    <h2 class="section-title">Cada profissional vê o que precisa</h2>
+    <p class="section-sub">Permissões configuráveis pelo administrador — sem abrir
+       acesso a mais do que o necessário para cada função.</p>
+
+    <div class="perfis-grid">
+      <div class="perfil-card">
+        <div class="perfil-avatar av-blue">👨‍⚕️</div>
+        <h3>Médico</h3>
+        <ul>
+          <li>Agenda e disponibilidade</li>
+          <li>Painel de atendimento</li>
+          <li>Prontuários e prescrições</li>
+          <li>Produtos e relatórios</li>
+        </ul>
+      </div>
+      <div class="perfil-card">
+        <div class="perfil-avatar av-green">👩‍⚕️</div>
+        <h3>Enfermeiro(a)</h3>
+        <ul>
+          <li>Painel de aplicações</li>
+          <li>Registro com foto do rótulo</li>
+          <li>Alertas de dose divergente</li>
+          <li>Baixa automática no estoque</li>
+        </ul>
+      </div>
+      <div class="perfil-card">
+        <div class="perfil-avatar av-amber">📋</div>
+        <h3>Secretária</h3>
+        <ul>
+          <li>Agenda (dia, semana, mês)</li>
+          <li>Cadastro de pacientes</li>
+          <li>Confirmação de consultas</li>
+          <li>Controle de agendamentos</li>
+        </ul>
+      </div>
+      <div class="perfil-card">
+        <div class="perfil-avatar av-purple">🔧</div>
+        <h3>Administrador</h3>
+        <ul>
+          <li>Acesso total ao sistema</li>
+          <li>Gestão de usuários</li>
+          <li>Configuração de permissões</li>
+          <li>Todos os relatórios</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── BENEFÍCIOS ─────────────────────────────────────────────────── -->
+<section id="beneficios">
+  <div class="container">
+    <div class="section-tag">Por que Vitara?</div>
+    <h2 class="section-title">Benefícios que seu negócio vai sentir</h2>
+    <p class="section-sub">Ganhos reais de tempo, controle e profissionalismo para a
+       sua clínica a partir do primeiro dia de uso.</p>
+
+    <div class="beneficios-grid">
+      <div class="benef-card">
+        <div class="benef-icon">⏱️</div>
+        <div class="benef-text">
+          <h4>Menos tempo em tarefas manuais</h4>
+          <p>Baixa de estoque, cálculo de valor de tratamento e geração de relatórios
+             acontecem automaticamente, sem digitação extra.</p>
+        </div>
+      </div>
+      <div class="benef-card">
+        <div class="benef-icon">🛡️</div>
+        <div class="benef-text">
+          <h4>Rastreabilidade total</h4>
+          <p>Cada aplicação registrada fica no histórico com data, quantidade e foto
+             do rótulo — pronto para auditorias e controle de qualidade.</p>
+        </div>
+      </div>
+      <div class="benef-card">
+        <div class="benef-icon">📊</div>
+        <div class="benef-text">
+          <h4>Decisões baseadas em dados</h4>
+          <p>Relatórios de faturamento, ranking de produtos e consumo por paciente
+             mostram onde está o dinheiro da sua clínica.</p>
+        </div>
+      </div>
+      <div class="benef-card">
+        <div class="benef-icon">🔒</div>
+        <div class="benef-text">
+          <h4>Segurança com JWT</h4>
+          <p>Acesso protegido por token com expiração automática. Cada ação é
+             associada ao usuário logado — nada fica anônimo.</p>
+        </div>
+      </div>
+      <div class="benef-card">
+        <div class="benef-icon">📱</div>
+        <div class="benef-text">
+          <h4>Funciona no celular</h4>
+          <p>Interface responsiva — a secretária pode confirmar um agendamento
+             pelo smartphone sem precisar abrir o computador.</p>
+        </div>
+      </div>
+      <div class="benef-card">
+        <div class="benef-icon">🚀</div>
+        <div class="benef-text">
+          <h4>Implantação sem complicação</h4>
+          <p>Sistema web sem instalação local. Acesso imediato após o cadastro —
+             sua equipe pode começar a usar no mesmo dia.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ────────────────────────────────────────────────────────── -->
+<section class="cta-section" id="contato">
+  <div class="container">
+    <img src="lm_injetaveis_front/src/assets/img/LOGO_VITARA_01.png"
+         alt="Vitara" style="height:60px;filter:brightness(0) invert(1);margin-bottom:1.5rem;display:block;margin-left:auto;margin-right:auto;"
+         onerror="this.style.display='none'"/>
+    <h2>Pronto para transformar sua clínica?</h2>
+    <p>Solicite uma demonstração gratuita e veja o Vitara Injetáveis funcionando
+       com os dados reais da sua clínica.</p>
+    <a href="https://wa.me/5521981198562?text=Olá!%20Gostaria%20de%20falar%20com%20um%20consultor%20sobre%20o%20sistema%20Vitara%20Injetáveis." class="btn-primary" target="_blank" rel="noopener"
+       style="font-size:1.05rem;padding:1rem 2.5rem;">
+      ✉️ &nbsp;Falar com um consultor
+    </a>
+  </div>
+</section>
+
+<!-- ── FOOTER ─────────────────────────────────────────────────────── -->
+<footer>
+  <img src="lm_injetaveis_front/src/assets/img/LOGO_VITARA_01.png" alt="Vitara"
+       onerror="this.style.display='none'"/>
+  <p>© 2026 Vitara Injetáveis · Sistema de Gestão para Clínicas de Procedimentos Injetáveis</p>
+</footer>
+
+</body>
+</html>
